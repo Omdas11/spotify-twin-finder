@@ -274,7 +274,7 @@
       <div id="wrapped-result"></div>
       <div class="field" style="margin-top:18px"><label for="w-find-code">Already have a Wrapped Twin Code? Paste it to find that twin</label><input type="text" id="w-find-code" class="mono" placeholder="e.g. TWIN-ZRH-24-ARIES-AFT-2025-02"><div class="hint">Codes look like TWIN-ZRH-24-ARIES-AFT-2025-02 — city, age, sign, listening time, joined year-month.</div></div>
       <button class="btn btn-dark" id="btn-wrapped-code" type="button">Find by Wrapped code</button>
-      <p class="hint" style="margin-top:14px">Your entry is saved to a shared board, so a twin posted from one phone can be found from another phone. Entries expire after 60 days. Your entry is also kept in this browser, so it works even if the board is unreachable.</p>
+      <p class="hint" style="margin-top:14px">Your entry is saved to a shared board (Cloudflare D1), so a twin posted from one phone can be found from another phone. Entries expire after 60 days. Your entry is also kept in this browser, so it works even if the board is unreachable.</p>
     </div>
 
     <!-- PANEL: PICK -->
@@ -708,10 +708,10 @@
     {name:"Sydney alt twin", city:"Sydney, Australia", age:28, sign:"Virgo", listens:"Afternoon", month:"10", year:"2016", genre:"Alt Rock", overlap:27, hopFrom:"Imagine Dragons", hopTo:"Coldplay", song:""}
   ];
 
-  /* ---------------- shared backend: Supabase (anon key only, RLS-protected) ---------------- */
-  var SUPABASE_URL="https://uvtqofsjyzwfoifxsnhu.supabase.co";
-  var SUPABASE_ANON="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV2dHFvZnNqeXp3Zm9pZnhzbmh1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA1OTIwNTcsImV4cCI6MjEwNjE2ODA1N30.PyZto65x9RXpgk4g4KJ6jzKagaOxKbVnSF9xJRkjuIg";
-  function sbHeaders(){ return {"apikey":SUPABASE_ANON,"Authorization":"Bearer "+SUPABASE_ANON,"Content-Type":"application/json"}; }
+  /* ---------------- shared backend: Cloudflare D1 via twin-finder-api Worker ---------------- */
+  /* Separate from ExamArchive: own Worker + own D1 (twin-finder-db). No keys in the browser. */
+  var API_BASE="https://twin-finder-api.omdasg11.workers.dev";
+  function sbHeaders(){ return {"Content-Type":"application/json"}; }
   function rowToEntry(r){
     return {name:(r.name||"Wrapped twin"), city:(r.city||"")+(r.country? ", "+r.country:""), age:(+r.age||0), sign:r.star_sign, listens:r.listening_time, month:r.joined_month, year:String(r.joined_year), genre:r.shared_genre, overlap:(+r.overlap_count||0), hopFrom:(r.hop_from||""), hopTo:(r.hop_to||""), song:(r.song||""), twinCode:r.twin_code};
   }
@@ -725,13 +725,13 @@
     return WRAPPED_POOL;
   }
   function fetchBackendEntries(){
-    return fetch(SUPABASE_URL+"/rest/v1/twin_entries?select=*&order=created_at.desc&limit=200", {headers:sbHeaders()})
+    return fetch(API_BASE+"/api/twins?limit=200", {headers:sbHeaders()})
       .then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
-      .then(function(rows){ return rows.map(rowToEntry); })
+      .then(function(d){ return (d.entries||[]).map(rowToEntry); })
       .catch(function(){ return null; });
   }
   function saveBackendEntry(e){
-    return fetch(SUPABASE_URL+"/rest/v1/twin_entries", {method:"POST", headers:Object.assign(sbHeaders(),{"Prefer":"return=minimal"}), body:JSON.stringify(entryToRow(e))})
+    return fetch(API_BASE+"/api/twins", {method:"POST", headers:sbHeaders(), body:JSON.stringify(entryToRow(e))})
       .then(function(r){ return r.ok || r.status===409; })
       .catch(function(){ return false; });
   }
@@ -844,7 +844,7 @@
     if(!m){ st.className="status show err"; st.textContent="That doesn’t look like a Wrapped Twin Code — it should look like TWIN-ZRH-24-ARIES-AFT-2025-02."; return; }
     var signMap={ARIE:"Aries",TAUR:"Taurus",GEMI:"Gemini",CANC:"Cancer",LEO:"Leo",VIRG:"Virgo",LIBR:"Libra",SCOR:"Scorpio",SAGI:"Sagittarius",CAPR:"Capricorn",AQUA:"Aquarius",PISC:"Pisces"};
     var listenMap={MOR:"Morning",AFT:"Afternoon",EVE:"Evening",NGT:"Night"};
-    fetch(SUPABASE_URL+"/rest/v1/twin_entries?select=*&twin_code=eq."+encodeURIComponent(raw), {headers:sbHeaders()}).then(function(r){ return r.ok? r.json():[]; }).then(function(rows){
+    fetch(API_BASE+"/api/twins?twin_code="+encodeURIComponent(raw), {headers:sbHeaders()}).then(function(r){ return r.ok? r.json():{entries:[]}; }).then(function(d){ var rows=d.entries||[];
       if(rows && rows.length){ var f=rowToEntry(rows[0]); fillWrappedForm(f); st.className="status show ok"; st.textContent="Found it on the shared board — "+f.name+" ("+f.city+"). Filled in the form above; hit “Find my Wrapped twin” to see the match."; return; }
       findInPool();
     }).catch(findInPool);
