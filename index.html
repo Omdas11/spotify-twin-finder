@@ -691,7 +691,7 @@
   var MONTHS={"01":"January","02":"February","03":"March","04":"April","05":"May","06":"June","07":"July","08":"August","09":"September","10":"October","11":"November","12":"December"};
   function norm(s){ return String(s||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim(); }
   var CITY_CODES={zurich:"ZRH",berlin:"BER",mumbai:"BOM",toronto:"YYZ",seoul:"SEL",london:"LON","new york":"NYC",dhaka:"DAC",sydney:"SYD",kolkata:"CCU",chennai:"MAA",delhi:"DEL",paris:"PAR",amsterdam:"AMS",tokyo:"TYO"};
-  function cityCode(city){ var key=norm(city).split(",")[0].trim(); if(CITY_CODES[key]) return CITY_CODES[key]; var w=norm(city).split(" ").filter(Boolean); return (w[0]||"XXX").slice(0,3).toUpperCase(); }
+  function cityCode(city){ var key=norm(city).split(" ")[0]; if(CITY_CODES[key]) return CITY_CODES[key]; var w=norm(city).split(" ").filter(Boolean); return (w[0]||"XXX").slice(0,3).toUpperCase(); }
   function listensCode(v){ return {Morning:"MOR",Afternoon:"AFT",Evening:"EVE",Night:"NGT"}[v]||"ANY"; }
   function wrappedCode(e){
     return "TWIN-"+cityCode(e.city)+"-"+e.age+"-"+String(e.sign||"").slice(0,5).toUpperCase()+"-"+listensCode(e.listens)+"-"+e.year+"-"+e.month;
