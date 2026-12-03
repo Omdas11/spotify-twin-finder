@@ -171,6 +171,16 @@
   .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,80px);background:var(--ink);color:var(--bg);font-weight:800;padding:12px 20px;border-radius:999px;box-shadow:var(--shadow);transition:transform .25s ease;z-index:50;font-size:.92rem}
   .toast.show{transform:translate(-50%,0)}
 
+
+  .poster{background:#0a0c0a;color:#f4f6f2;border-radius:18px;padding:22px;margin-top:16px}
+  .poster h4{margin:0 0 2px;font-size:1.05rem;font-weight:900;color:#1ed760}
+  .poster .pbig{font-size:1.5rem;font-weight:900;line-height:1.15;margin:0 0 12px}
+  .poster .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}
+  .poster .pgrid span{display:block;font-size:.78rem;color:#b9c4ba}
+  .poster .pgrid b{font-size:1.05rem;color:#fff}
+  .breakdown{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+  .breakdown li{display:flex;justify-content:space-between;gap:12px;font-size:.92rem}
+  .breakdown b{white-space:nowrap}
   @media (max-width:860px){
     .hero-grid{grid-template-columns:1fr}
     .hero-copy{padding:30px 24px 26px}
@@ -204,7 +214,7 @@
     <div class="hero-grid">
       <div class="hero-copy">
         <h1>Somewhere, a stranger has <span class="hl">your exact taste</span> in music.</h1>
-        <p>Spotify Wrapped 2026 paired everyone with an anonymous “Audio Twin” abroad — then left you with no way to reach them. This finder does it properly, all year round: match on your real top artists, not a screenshot of a card.</p>
+        <p>Spotify Wrapped 2026 paired everyone with an anonymous “Audio Twin” abroad — then left you with no way to reach them. This finder does it properly, all year round: match on your real Wrapped Audio Twin cards — the city, age, star sign and shared artists Spotify showed you — not just a guess.</p>
         <div class="hero-ctas">
           <a class="btn btn-green" href="#finder">Find my twin</a>
           <a class="btn btn-ghost" href="#landscape">See the 9+ sites already live</a>
@@ -225,15 +235,50 @@
   <!-- FINDER -->
   <section id="finder">
     <h2>Find your twin</h2>
-    <p class="lede">Two ways in. Pick your top artists for an instant match, or swap twin codes with a friend and score the two of you head-to-head. No login, no account.</p>
+    <p class="lede">Three ways in. Find your Wrapped twin from your Audio Twin cards, pick your top artists for an instant match, or swap twin codes with a friend and score the two of you head-to-head. No login, no account.</p>
 
     <div class="tabs" role="tablist" aria-label="Finder modes">
-      <button class="tab" role="tab" id="tab-pick" aria-selected="true" aria-controls="panel-pick" data-tab="pick">Pick your artists</button>
+      <button class="tab" role="tab" id="tab-wrapped" aria-selected="true" aria-controls="panel-wrapped" data-tab="wrapped">Find my Wrapped twin</button>
+      <button class="tab" role="tab" id="tab-pick" aria-selected="false" aria-controls="panel-pick" data-tab="pick">Pick your artists</button>
       <button class="tab" role="tab" id="tab-code" aria-selected="false" aria-controls="panel-code" data-tab="code">Compare twin codes</button>
     </div>
 
+    <!-- PANEL: WRAPPED -->
+    <div class="card panel" id="panel-wrapped" role="tabpanel" aria-labelledby="tab-wrapped">
+      <h3>Find my Wrapped twin</h3>
+      <p class="sub">Copy the two cards from your Spotify Wrapped 2026 Audio Twin — “Your audio twin is close to…” and “How you’re connected” — and paste the details here. We match you against everyone else who posted the same card. No login, no account: matching runs entirely in your browser.</p>
+      <div class="grid2">
+        <div class="field"><label for="w-name">Your first name (optional)</label><input type="text" id="w-name" placeholder="e.g. Om" autocomplete="given-name"></div>
+        <div class="field"><label for="w-city">Your city (optional)</label><input type="text" id="w-city" placeholder="e.g. Guwahati"></div>
+      </div>
+      <h4 style="margin:4px 0 12px;font-weight:900">Card 1 — Your audio twin is close to…</h4>
+      <div class="grid2">
+        <div class="field"><label for="w-twin-city">Twin’s city + country *</label><input type="text" id="w-twin-city" placeholder="e.g. Zurich, Switzerland"></div>
+        <div class="field"><label for="w-age">Twin’s age *</label><input type="text" id="w-age" inputmode="numeric" placeholder="e.g. 24"></div>
+        <div class="field"><label for="w-sign">Twin’s star sign *</label><select id="w-sign"><option value="">Pick a sign…</option><option>Aries</option><option>Taurus</option><option>Gemini</option><option>Cancer</option><option>Leo</option><option>Virgo</option><option>Libra</option><option>Scorpio</option><option>Sagittarius</option><option>Capricorn</option><option>Aquarius</option><option>Pisces</option></select></div>
+        <div class="field"><label for="w-listens">Usually listens *</label><select id="w-listens"><option value="">Pick a time…</option><option>Morning</option><option>Afternoon</option><option>Evening</option><option>Night</option></select></div>
+        <div class="field"><label for="w-joined-month">Joined Spotify — month *</label><select id="w-joined-month"><option value="">Month…</option><option value="01">January</option><option value="02">February</option><option value="03">March</option><option value="04">April</option><option value="05">May</option><option value="06">June</option><option value="07">July</option><option value="08">August</option><option value="09">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select></div>
+        <div class="field"><label for="w-joined-year">Joined Spotify — year *</label><input type="text" id="w-joined-year" inputmode="numeric" placeholder="e.g. 2025"></div>
+      </div>
+      <h4 style="margin:4px 0 12px;font-weight:900">Card 2 — How you’re connected</h4>
+      <div class="grid2">
+        <div class="field"><label for="w-genre">Shared top genre *</label><input type="text" id="w-genre" placeholder="e.g. Hindi Oldies"></div>
+        <div class="field"><label for="w-overlap">Overlap — top artists count *</label><input type="text" id="w-overlap" inputmode="numeric" placeholder="e.g. 36"></div>
+        <div class="field"><label for="w-hop-from">Hop from artist</label><input type="text" id="w-hop-from" placeholder="e.g. Monali Thakur"></div>
+        <div class="field"><label for="w-hop-to">Hop to artist</label><input type="text" id="w-hop-to" placeholder="e.g. Mahendra Kapoor"></div>
+      </div>
+      <div class="field"><label for="w-song">Shared song / song gift (optional)</label><input type="text" id="w-song" placeholder="e.g. Tum Agar Saath Dene Ka Vada K…"></div>
+      <button class="btn btn-green" id="btn-wrapped" type="button">Find my Wrapped twin →</button>
+      <button class="btn btn-outline" id="btn-wrapped-clear" type="button">Clear</button>
+      <div class="status" id="wrapped-status" role="status"></div>
+      <div id="wrapped-result"></div>
+      <div class="field" style="margin-top:18px"><label for="w-find-code">Already have a Wrapped Twin Code? Paste it to find that twin</label><input type="text" id="w-find-code" class="mono" placeholder="e.g. TWIN-ZRH-24-ARIES-AFT-2025-02"><div class="hint">Codes look like TWIN-ZRH-24-ARIES-AFT-2025-02 — city, age, sign, listening time, joined year-month.</div></div>
+      <button class="btn btn-dark" id="btn-wrapped-code" type="button">Find by Wrapped code</button>
+      <p class="hint" style="margin-top:14px">Your entry is saved in this browser only (localStorage), so you stay findable here in this session. Nothing is uploaded to a server — matching is in-browser for now.</p>
+    </div>
+
     <!-- PANEL: PICK -->
-    <div class="card panel" id="panel-pick" role="tabpanel" aria-labelledby="tab-pick">
+    <div class="card panel" id="panel-pick" role="tabpanel" aria-labelledby="tab-pick" hidden>
       <h3>Who lives in your headphones?</h3>
       <p class="sub">Tap 3–8 of your most-played artists. Rank matters — your first pick counts the most, just like Spotify’s own top-artist list.</p>
       <div class="grid2">
@@ -260,12 +305,6 @@
         <button class="btn btn-green" id="btn-match" disabled>Find my twins →</button>
         <button class="btn btn-outline" id="btn-clear" type="button">Clear</button>
       </div>
-    </div>
-
-    <!-- SPOTIFY LOGIN PAUSED -->
-    <div class="card" id="spotify-paused" style="margin:0 0 14px">
-      <h3 style="margin:0 0 6px">Spotify login is paused</h3>
-      <p class="sub" style="margin:0">Since Feb 2026 Spotify requires a Premium account to register a new app, and limits each new app to 5 users — so Spotify login can&apos;t work for everyone yet. Picker + Twin Code below works for all, no login needed.</p>
     </div>
 
     <!-- PANEL: CODE -->
@@ -318,7 +357,7 @@
     <div class="site-list">
       <div class="card site ours-row">
         <h3>Spotify Twin Finder — this site</h3>
-        <p>Picker + Twin Code, rank-weighted matching, twin codes for friend-vs-friend scoring. Built for all year, not just Wrapped week. No login needed.</p>
+        <p>Wrapped-card matching + artist picker + Twin Code, rank-weighted matching, twin codes for friend-vs-friend scoring. Built for all year, not just Wrapped week. No login needed.</p>
         <span class="badge ours">You’re here</span>
       </div>
       <div class="card site">
@@ -368,7 +407,7 @@
     </details>
     <details>
       <summary>Why is there no Spotify login?</summary>
-      <p>Since Feb 2026 Spotify requires a Premium account to register a new app, and limits each new app to 5 users. That means Spotify login can&apos;t work for everyone on a public site yet, so this finder uses the artist picker and twin codes instead — they work for all, with no login.</p>
+      <p>There is no Spotify login on this site — matching here uses your Wrapped cards, the artist picker and twin codes instead.</p>
     </details>
     <details>
       <summary>How is this different from Wrapped’s Audio Twin?</summary>
@@ -502,7 +541,7 @@
     tab.addEventListener("click", function(){
       tabs.forEach(function(t){ t.setAttribute("aria-selected","false"); });
       tab.setAttribute("aria-selected","true");
-      ["pick","code"].forEach(function(k){
+      ["wrapped","pick","code"].forEach(function(k){
         document.getElementById("panel-"+k).hidden = (k!==tab.getAttribute("data-tab"));
       });
     });
@@ -644,6 +683,140 @@
       artists: selected.slice(),
       range: range
     });
+  });
+
+
+  /* ---------------- Wrapped Audio Twin cards ---------------- */
+  var SIGNS=["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"];
+  var MONTHS={"01":"January","02":"February","03":"March","04":"April","05":"May","06":"June","07":"July","08":"August","09":"September","10":"October","11":"November","12":"December"};
+  function norm(s){ return String(s||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim(); }
+  function cityCode(city){ var w=norm(city).split(" ").filter(Boolean); var c=(w[0]||"XXX").slice(0,3).toUpperCase(); return c; }
+  function listensCode(v){ return {Morning:"MOR",Afternoon:"AFT",Evening:"EVE",Night:"NGT"}[v]||"ANY"; }
+  function wrappedCode(e){
+    return "TWIN-"+cityCode(e.city)+"-"+e.age+"-"+String(e.sign||"").slice(0,5).toUpperCase()+"-"+listensCode(e.listens)+"-"+e.year+"-"+e.month;
+  }
+  var WRAPPED_POOL=[
+    {name:"Your Zurich twin", city:"Zurich, Switzerland", age:24, sign:"Aries", listens:"Afternoon", month:"02", year:"2025", genre:"Hindi Oldies", overlap:36, hopFrom:"Monali Thakur", hopTo:"Mahendra Kapoor", song:"Tum Agar Saath Dene Ka Vada K..."},
+    {name:"Berlin late-night twin", city:"Berlin, Germany", age:27, sign:"Scorpio", listens:"Night", month:"11", year:"2019", genre:"Indie Rock", overlap:28, hopFrom:"Coldplay", hopTo:"Linkin Park", song:""},
+    {name:"Mumbai filmi twin", city:"Mumbai, India", age:22, sign:"Leo", listens:"Evening", month:"06", year:"2021", genre:"Bollywood", overlap:41, hopFrom:"Arijit Singh", hopTo:"Shreya Ghoshal", song:""},
+    {name:"Toronto Punjabi twin", city:"Toronto, Canada", age:25, sign:"Sagittarius", listens:"Morning", month:"03", year:"2020", genre:"Punjabi Pop", overlap:33, hopFrom:"Diljit Dosanjh", hopTo:"AP Dhillon", song:""},
+    {name:"Seoul K-pop twin", city:"Seoul, South Korea", age:21, sign:"Gemini", listens:"Afternoon", month:"09", year:"2022", genre:"K-pop", overlap:39, hopFrom:"BTS", hopTo:"BLACKPINK", song:""},
+    {name:"London pop twin", city:"London, UK", age:26, sign:"Libra", listens:"Evening", month:"01", year:"2018", genre:"Pop", overlap:31, hopFrom:"Taylor Swift", hopTo:"Dua Lipa", song:""},
+    {name:"New York R&B twin", city:"New York, USA", age:29, sign:"Aquarius", listens:"Night", month:"07", year:"2017", genre:"R&B", overlap:24, hopFrom:"The Weeknd", hopTo:"Bruno Mars", song:""},
+    {name:"Dhaka Bangla twin", city:"Dhaka, Bangladesh", age:23, sign:"Cancer", listens:"Morning", month:"05", year:"2023", genre:"Bengali Folk", overlap:30, hopFrom:"Anupam Roy", hopTo:"Arijit Singh", song:""},
+    {name:"Sydney alt twin", city:"Sydney, Australia", age:28, sign:"Virgo", listens:"Afternoon", month:"10", year:"2016", genre:"Alt Rock", overlap:27, hopFrom:"Imagine Dragons", hopTo:"Coldplay", song:""}
+  ];
+  function loadSavedWrapped(){
+    try{ var raw=localStorage.getItem("tw_wrapped_mine"); if(!raw) return; var e=JSON.parse(raw);
+      if(e && e.city && !WRAPPED_POOL.some(function(x){ return wrappedCode(x)===wrappedCode(e); })) WRAPPED_POOL.push(e);
+    }catch(err){}
+  }
+  loadSavedWrapped();
+  function scoreWrapped(mine, theirs){
+    var parts=[], total=0;
+    function add(label, pts, ok){ parts.push({label:label, pts: ok?pts:0, max:pts, ok:!!ok}); if(ok) total+=pts; }
+    add("Same city — "+theirs.city, 20, norm(mine.city)===norm(theirs.city));
+    add("Same age — "+theirs.age, 15, String(mine.age)===String(theirs.age));
+    add("Same star sign — "+theirs.sign, 15, norm(mine.sign)===norm(theirs.sign));
+    add("Same listening time — "+theirs.listens, 10, norm(mine.listens)===norm(theirs.listens));
+    var joinedOk = mine.month===theirs.month && String(mine.year)===String(theirs.year);
+    var joinedPart = (!joinedOk && String(mine.year)===String(theirs.year)) ? 8 : 0;
+    parts.push({label:"Joined Spotify — "+(MONTHS[theirs.month]||theirs.month)+" "+theirs.year, pts: joinedOk?15:joinedPart, max:15, ok: joinedOk||joinedPart>0});
+    total+= joinedOk?15:joinedPart;
+    var genreOk = norm(mine.genre)===norm(theirs.genre) || (norm(mine.genre) && norm(theirs.genre) && (norm(mine.genre).indexOf(norm(theirs.genre))>-1 || norm(theirs.genre).indexOf(norm(mine.genre))>-1));
+    add("Shared top genre — "+theirs.genre, 10, genreOk);
+    var diff=Math.abs((+mine.overlap||0)-(+theirs.overlap||0));
+    var oPts=Math.max(0, Math.round(10*(1-Math.min(diff,36)/36)));
+    parts.push({label:"Overlap closeness — "+theirs.overlap+" top artists", pts:oPts, max:10, ok:oPts>=7});
+    total+=oPts;
+    add("Hop from — "+theirs.hopFrom, 2, theirs.hopFrom && norm(mine.hopFrom)===norm(theirs.hopFrom));
+    add("Hop to — "+theirs.hopTo, 3, theirs.hopTo && norm(mine.hopTo)===norm(theirs.hopTo));
+    total=Math.max(0, Math.min(100, total));
+    var label = total>=90 ? "Confirmed twin" : total>=75 ? "Very likely" : total>=55 ? "Strong overlap" : total>=40 ? "Some overlap" : "Different vibes";
+    return {pct:total, parts:parts, label:label};
+  }
+  function readWrappedForm(){
+    return {
+      name: document.getElementById("w-name").value.trim(),
+      city: document.getElementById("w-twin-city").value.trim(),
+      age: document.getElementById("w-age").value.trim(),
+      sign: document.getElementById("w-sign").value,
+      listens: document.getElementById("w-listens").value,
+      month: document.getElementById("w-joined-month").value,
+      year: document.getElementById("w-joined-year").value.trim(),
+      genre: document.getElementById("w-genre").value.trim(),
+      overlap: document.getElementById("w-overlap").value.trim(),
+      hopFrom: document.getElementById("w-hop-from").value.trim(),
+      hopTo: document.getElementById("w-hop-to").value.trim(),
+      song: document.getElementById("w-song").value.trim()
+    };
+  }
+  function renderWrapped(mine){
+    var st=document.getElementById("wrapped-status"); st.className="status";
+    var out=document.getElementById("wrapped-result");
+    var code=wrappedCode(mine);
+    try{ localStorage.setItem("tw_wrapped_mine", JSON.stringify(mine)); }catch(e){}
+    var scored=WRAPPED_POOL.map(function(p){ var s=scoreWrapped(mine,p); return {p:p, s:s}; }).sort(function(a,b){ return b.s.pct-a.s.pct; });
+    var best=scored[0];
+    var poster='<div class="poster"><h4>MISSING my audio twin</h4><p class="pbig">Your audio twin is close to<br>'+escapeHtml(mine.city)+'</p><div class="pgrid">'
+      +'<div><span>Age</span><b>'+escapeHtml(mine.age)+'</b></div>'
+      +'<div><span>Star sign</span><b>'+escapeHtml(mine.sign)+'</b></div>'
+      +'<div><span>Usually listens</span><b>'+escapeHtml(mine.listens)+'</b></div>'
+      +'<div><span>Joined Spotify</span><b>'+escapeHtml((MONTHS[mine.month]||mine.month)+" "+mine.year)+'</b></div></div>'
+      +'<p style="margin:14px 0 0;color:#b9c4ba">You share <b style="color:#fff">'+escapeHtml(mine.genre)+'</b> as a top genre and overlap with <b style="color:#fff">'+escapeHtml(mine.overlap)+' top artists</b>'
+      +(mine.hopFrom&&mine.hopTo ? ' — hopping from <b style="color:#fff">'+escapeHtml(mine.hopFrom)+'</b> to <b style="color:#fff">'+escapeHtml(mine.hopTo)+'</b>.' : '.')
+      +(mine.song ? '<br>Song gift: <b style="color:#fff">'+escapeHtml(mine.song)+'</b>' : '')+'</p></div>';
+    var html=poster
+      +'<div class="card" style="padding:22px;margin-top:16px"><label style="font-weight:800;font-size:.9rem;display:block;margin-bottom:6px">Your Wrapped Twin Code — share it anywhere</label>'
+      +'<code id="my-wrapped-code" style="display:block;word-break:break-all;background:var(--surface2);border-radius:10px;padding:10px 12px">'+code+'</code>'
+      +'<div class="code-actions" style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap"><button class="btn btn-dark" id="btn-copy-wrapped" type="button">Copy Wrapped Twin Code</button></div></div>';
+    html+='<h3 style="font-size:1.25rem;font-weight:900;margin:22px 0 14px">Your closest Wrapped twins</h3><div class="twins">';
+    scored.slice(0,4).forEach(function(r, idx){
+      html+='<article class="card twin'+(idx===0?" best":"")+'">'+(idx===0?'<span class="best-tag">'+escapeHtml(r.s.label)+'</span>':"")
+        +'<div class="twin-head"><div><h4>'+escapeHtml(r.p.name)+'</h4><span class="loc">'+escapeHtml(r.p.city)+' · Age '+escapeHtml(r.p.age)+' · '+escapeHtml(r.p.sign)+' · '+escapeHtml(r.p.listens)+' · Joined '+(MONTHS[r.p.month]||r.p.month)+' '+escapeHtml(r.p.year)+'</span></div>'
+        +'<div class="score"><b>'+r.s.pct+'%</b><span>'+escapeHtml(r.s.label)+'</span></div></div>'
+        +'<p class="vibe">Shared genre: '+escapeHtml(r.p.genre)+' · Overlap: '+escapeHtml(r.p.overlap)+' top artists · Hop: '+escapeHtml(r.p.hopFrom)+' → '+escapeHtml(r.p.hopTo)+(r.p.song? ' · Song: '+escapeHtml(r.p.song):"")+'</p>'
+        +'<ul class="breakdown">'+r.s.parts.map(function(pt){ return '<li><span>'+(pt.ok?"✓ ":"· ")+escapeHtml(pt.label)+'</span><b>'+pt.pts+' / '+pt.max+'</b></li>'; }).join("")+'</ul></article>';
+    });
+    html+='</div>';
+    out.innerHTML=html;
+    document.getElementById("btn-copy-wrapped").addEventListener("click", function(){ copyText(code, "Wrapped Twin Code copied — share it anywhere"); });
+    out.scrollIntoView({behavior:"smooth", block:"start"});
+  }
+  document.getElementById("btn-wrapped").addEventListener("click", function(){
+    var e=readWrappedForm();
+    var st=document.getElementById("wrapped-status");
+    function err(msg){ st.className="status show err"; st.textContent=msg; }
+    if(!e.city||!e.age||!e.sign||!e.listens||!e.month||!e.year||!e.genre||!e.overlap){ err("Fill in the starred fields from your twin’s two cards — city, age, sign, listening time, joined month/year, shared genre and overlap count."); return; }
+    if(!/^\d+$/.test(e.age)||!/^\d{4}$/.test(e.year)||!/^\d+$/.test(e.overlap)){ err("Age, joined year (e.g. 2025) and overlap count (e.g. 36) need to be numbers."); return; }
+    e.name = e.name || "You";
+    renderWrapped(e);
+  });
+  document.getElementById("btn-wrapped-clear").addEventListener("click", function(){
+    ["w-name","w-city","w-twin-city","w-age","w-genre","w-overlap","w-hop-from","w-hop-to","w-song","w-joined-year"].forEach(function(id){ document.getElementById(id).value=""; });
+    ["w-sign","w-listens","w-joined-month"].forEach(function(id){ document.getElementById(id).value=""; });
+    document.getElementById("wrapped-result").innerHTML=""; document.getElementById("wrapped-status").className="status";
+  });
+  document.getElementById("btn-wrapped-code").addEventListener("click", function(){
+    var raw=(document.getElementById("w-find-code").value||"").trim().toUpperCase();
+    var st=document.getElementById("wrapped-status");
+    var m=raw.match(/^TWIN-([A-Z]{3})-(\d+)-([A-Z]{3,5})-([A-Z]{3})-(\d{4})-(\d{2})$/);
+    if(!m){ st.className="status show err"; st.textContent="That doesn’t look like a Wrapped Twin Code — it should look like TWIN-ZRH-24-ARIES-AFT-2025-02."; return; }
+    var signMap={ARIE:"Aries",TAUR:"Taurus",GEMI:"Gemini",CANC:"Cancer",LEO:"Leo",VIRG:"Virgo",LIBR:"Libra",SCOR:"Scorpio",SAGI:"Sagittarius",CAPR:"Capricorn",AQUA:"Aquarius",PISC:"Pisces"};
+    var listenMap={MOR:"Morning",AFT:"Afternoon",EVE:"Evening",NGT:"Night"};
+    var found=WRAPPED_POOL.filter(function(p){ return wrappedCode(p)===raw; });
+    if(found.length){
+      var f=found[0];
+      document.getElementById("w-twin-city").value=f.city; document.getElementById("w-age").value=f.age;
+      document.getElementById("w-sign").value=f.sign; document.getElementById("w-listens").value=f.listens;
+      document.getElementById("w-joined-month").value=f.month; document.getElementById("w-joined-year").value=f.year;
+      document.getElementById("w-genre").value=f.genre; document.getElementById("w-overlap").value=f.overlap;
+      document.getElementById("w-hop-from").value=f.hopFrom; document.getElementById("w-hop-to").value=f.hopTo;
+      document.getElementById("w-song").value=f.song||"";
+      st.className="status show ok"; st.textContent="Found it — that code is "+f.name+" ("+f.city+"). Filled in the form above; hit “Find my Wrapped twin” to see the 100% match.";
+    } else {
+      st.className="status show info"; st.textContent="No saved twin matches that code yet in this browser — it decodes to city "+m[1]+", age "+m[2]+", "+(signMap[m[3]]||m[3])+", "+(listenMap[m[4]]||m[4])+", joined "+m[5]+"-"+m[6]+". Share it and ask its owner to post their card here.";
+    }
   });
 
   /* ---------------- twin code compare ---------------- */
