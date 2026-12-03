@@ -274,7 +274,7 @@
       <div id="wrapped-result"></div>
       <div class="field" style="margin-top:18px"><label for="w-find-code">Already have a Wrapped Twin Code? Paste it to find that twin</label><input type="text" id="w-find-code" class="mono" placeholder="e.g. TWIN-ZRH-24-ARIES-AFT-2025-02"><div class="hint">Codes look like TWIN-ZRH-24-ARIES-AFT-2025-02 — city, age, sign, listening time, joined year-month.</div></div>
       <button class="btn btn-dark" id="btn-wrapped-code" type="button">Find by Wrapped code</button>
-      <p class="hint" style="margin-top:14px">Your entry is saved in this browser only (localStorage), so you stay findable here in this session. Nothing is uploaded to a server — matching is in-browser for now.</p>
+      <p class="hint" style="margin-top:14px">Your entry is saved to a shared board, so a twin posted from one phone can be found from another phone. Entries expire after 60 days. Your entry is also kept in this browser, so it works even if the board is unreachable.</p>
     </div>
 
     <!-- PANEL: PICK -->
@@ -707,6 +707,36 @@
     {name:"Dhaka Bangla twin", city:"Dhaka, Bangladesh", age:23, sign:"Cancer", listens:"Morning", month:"05", year:"2023", genre:"Bengali Folk", overlap:30, hopFrom:"Anupam Roy", hopTo:"Arijit Singh", song:""},
     {name:"Sydney alt twin", city:"Sydney, Australia", age:28, sign:"Virgo", listens:"Afternoon", month:"10", year:"2016", genre:"Alt Rock", overlap:27, hopFrom:"Imagine Dragons", hopTo:"Coldplay", song:""}
   ];
+
+  /* ---------------- shared backend: Supabase (anon key only, RLS-protected) ---------------- */
+  var SUPABASE_URL="https://uvtqofsjyzwfoifxsnhu.supabase.co";
+  var SUPABASE_ANON="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV2dHFvZnNqeXp3Zm9pZnhzbmh1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA1OTIwNTcsImV4cCI6MjEwNjE2ODA1N30.PyZto65x9RXpgk4g4KJ6jzKagaOxKbVnSF9xJRkjuIg";
+  function sbHeaders(){ return {"apikey":SUPABASE_ANON,"Authorization":"Bearer "+SUPABASE_ANON,"Content-Type":"application/json"}; }
+  function rowToEntry(r){
+    return {name:(r.name||"Wrapped twin"), city:(r.city||"")+(r.country? ", "+r.country:""), age:(+r.age||0), sign:r.star_sign, listens:r.listening_time, month:r.joined_month, year:String(r.joined_year), genre:r.shared_genre, overlap:(+r.overlap_count||0), hopFrom:(r.hop_from||""), hopTo:(r.hop_to||""), song:(r.song||""), twinCode:r.twin_code};
+  }
+  function entryToRow(e){
+    var parts=String(e.city||"").split(","); var city=(parts[0]||"").trim(); var country=(parts.slice(1).join(",")||"").trim();
+    return {twin_code:wrappedCode(e), name:(e.name||""), city:city, country:(country||null), age:parseInt(e.age,10), star_sign:e.sign, listening_time:e.listens, joined_month:e.month, joined_year:parseInt(e.year,10), shared_genre:e.genre, overlap_count:parseInt(e.overlap,10)||0, hop_from:(e.hopFrom||null), hop_to:(e.hopTo||null), song:(e.song||null)};
+  }
+  function mergePool(entries){
+    var seen={}; WRAPPED_POOL.forEach(function(x){ seen[wrappedCode(x)]=1; });
+    entries.forEach(function(e){ var c=wrappedCode(e); if(!seen[c]){ seen[c]=1; WRAPPED_POOL.push(e); } });
+    return WRAPPED_POOL;
+  }
+  function fetchBackendEntries(){
+    return fetch(SUPABASE_URL+"/rest/v1/twin_entries?select=*&order=created_at.desc&limit=200", {headers:sbHeaders()})
+      .then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
+      .then(function(rows){ return rows.map(rowToEntry); })
+      .catch(function(){ return null; });
+  }
+  function saveBackendEntry(e){
+    return fetch(SUPABASE_URL+"/rest/v1/twin_entries", {method:"POST", headers:Object.assign(sbHeaders(),{"Prefer":"return=minimal"}), body:JSON.stringify(entryToRow(e))})
+      .then(function(r){ return r.ok || r.status===409; })
+      .catch(function(){ return false; });
+  }
+  fetchBackendEntries().then(function(entries){ if(entries && entries.length) mergePool(entries); });
+
   function loadSavedWrapped(){
     try{ var raw=localStorage.getItem("tw_wrapped_mine"); if(!raw) return; var e=JSON.parse(raw);
       if(e && e.city && !WRAPPED_POOL.some(function(x){ return wrappedCode(x)===wrappedCode(e); })) WRAPPED_POOL.push(e);
@@ -752,12 +782,13 @@
       song: document.getElementById("w-song").value.trim()
     };
   }
-  function renderWrapped(mine){
+  function renderWrapped(mine, pool){
+    pool = pool || WRAPPED_POOL;
     var st=document.getElementById("wrapped-status"); st.className="status";
     var out=document.getElementById("wrapped-result");
     var code=wrappedCode(mine);
     try{ localStorage.setItem("tw_wrapped_mine", JSON.stringify(mine)); }catch(e){}
-    var scored=WRAPPED_POOL.map(function(p){ var s=scoreWrapped(mine,p); return {p:p, s:s}; }).sort(function(a,b){ return b.s.pct-a.s.pct; });
+    var scored=pool.map(function(p){ var s=scoreWrapped(mine,p); return {p:p, s:s}; }).sort(function(a,b){ return b.s.pct-a.s.pct; });
     var best=scored[0];
     var poster='<div class="poster"><h4>MISSING my audio twin</h4><p class="pbig">Your audio twin is close to<br>'+escapeHtml(mine.city)+'</p><div class="pgrid">'
       +'<div><span>Age</span><b>'+escapeHtml(mine.age)+'</b></div>'
@@ -791,7 +822,15 @@
     if(!e.city||!e.age||!e.sign||!e.listens||!e.month||!e.year||!e.genre||!e.overlap){ err("Fill in the starred fields from your twin’s two cards — city, age, sign, listening time, joined month/year, shared genre and overlap count."); return; }
     if(!/^\d+$/.test(e.age)||!/^\d{4}$/.test(e.year)||!/^\d+$/.test(e.overlap)){ err("Age, joined year (e.g. 2025) and overlap count (e.g. 36) need to be numbers."); return; }
     e.name = e.name || "You";
-    renderWrapped(e);
+    st.className="status show info"; st.textContent="Saving your card to the shared board…";
+    saveBackendEntry(e).then(function(saved){
+      return fetchBackendEntries().then(function(entries){
+        if(entries) mergePool(entries);
+        st.className="status show "+(saved?"ok":"info");
+        st.textContent = saved ? "Saved to the shared board ✓ — any visitor can now find this twin. Your Wrapped Twin Code is below." : "Shared board unreachable right now — saved in this browser only for this session. Your code is below; try again later to share it.";
+        renderWrapped(e, WRAPPED_POOL);
+      });
+    });
   });
   document.getElementById("btn-wrapped-clear").addEventListener("click", function(){
     ["w-name","w-city","w-twin-city","w-age","w-genre","w-overlap","w-hop-from","w-hop-to","w-song","w-joined-year"].forEach(function(id){ document.getElementById(id).value=""; });
@@ -805,6 +844,19 @@
     if(!m){ st.className="status show err"; st.textContent="That doesn’t look like a Wrapped Twin Code — it should look like TWIN-ZRH-24-ARIES-AFT-2025-02."; return; }
     var signMap={ARIE:"Aries",TAUR:"Taurus",GEMI:"Gemini",CANC:"Cancer",LEO:"Leo",VIRG:"Virgo",LIBR:"Libra",SCOR:"Scorpio",SAGI:"Sagittarius",CAPR:"Capricorn",AQUA:"Aquarius",PISC:"Pisces"};
     var listenMap={MOR:"Morning",AFT:"Afternoon",EVE:"Evening",NGT:"Night"};
+    fetch(SUPABASE_URL+"/rest/v1/twin_entries?select=*&twin_code=eq."+encodeURIComponent(raw), {headers:sbHeaders()}).then(function(r){ return r.ok? r.json():[]; }).then(function(rows){
+      if(rows && rows.length){ var f=rowToEntry(rows[0]); fillWrappedForm(f); st.className="status show ok"; st.textContent="Found it on the shared board — "+f.name+" ("+f.city+"). Filled in the form above; hit “Find my Wrapped twin” to see the match."; return; }
+      findInPool();
+    }).catch(findInPool);
+    function fillWrappedForm(f){
+      document.getElementById("w-twin-city").value=f.city; document.getElementById("w-age").value=f.age;
+      document.getElementById("w-sign").value=f.sign; document.getElementById("w-listens").value=f.listens;
+      document.getElementById("w-joined-month").value=f.month; document.getElementById("w-joined-year").value=f.year;
+      document.getElementById("w-genre").value=f.genre; document.getElementById("w-overlap").value=f.overlap;
+      document.getElementById("w-hop-from").value=f.hopFrom; document.getElementById("w-hop-to").value=f.hopTo;
+      document.getElementById("w-song").value=f.song||"";
+    }
+    function findInPool(){
     var found=WRAPPED_POOL.filter(function(p){ return wrappedCode(p)===raw; });
     if(found.length){
       var f=found[0];
@@ -816,7 +868,8 @@
       document.getElementById("w-song").value=f.song||"";
       st.className="status show ok"; st.textContent="Found it — that code is "+f.name+" ("+f.city+"). Filled in the form above; hit “Find my Wrapped twin” to see the 100% match.";
     } else {
-      st.className="status show info"; st.textContent="No saved twin matches that code yet in this browser — it decodes to city "+m[1]+", age "+m[2]+", "+(signMap[m[3]]||m[3])+", "+(listenMap[m[4]]||m[4])+", joined "+m[5]+"-"+m[6]+". Share it and ask its owner to post their card here.";
+      st.className="status show info"; st.textContent="No saved twin matches that code yet — it decodes to city "+m[1]+", age "+m[2]+", "+(signMap[m[3]]||m[3])+", "+(listenMap[m[4]]||m[4])+", joined "+m[5]+"-"+m[6]+". Share it and ask its owner to post their card here.";
+    }
     }
   });
 
